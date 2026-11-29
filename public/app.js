@@ -37,7 +37,7 @@ async function doLogin(){const d=await api("login",{dev:DV,role:X.role,email:v("
 const streak=()=>{let n=0,d=new Date();const ds=P.days||[];while(ds.includes(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n},mins=()=>Math.round((P.mins||{})[day()]||0);
 function track(){P.days=P.days||[];if(!P.days.includes(day()))P.days=[...P.days,day()].slice(-60);SP()}
 setInterval(()=>{if(document.visibilityState=="visible"&&T&&ME&&ME.role=="stu"){P.mins=P.mins||{};P.mins[day()]=(P.mins[day()]||0)+.25;SP()}},15000);
-async function loadCT(){try{CT=await api("content")}catch(e){CT={}}CT.units=CT.units||[];mergeCU();FL=(CT.files||[]).map((f,i)=>({i,id:String(f.id),u:f.unit,t:f.type,n:f.title,p:f.pages||0,f:f.id}))}
+async function loadCT(){try{CT=await api("content")}catch(e){CT={}}CT.units=CT.units||[];mergeCU();FL=(CT.files||[]).map((f,i)=>({i,id:String(f.id),u:f.unit,t:f.type,n:f.title,p:f.pages||0,d:f.description||"",f:f.id}))}
 const sv=f=>(P.sv||[]).includes(f.id),pc=u=>{const fs=FL.filter(f=>f.u==u.code);return fs.length?Math.round(fs.filter(f=>(P.op||[]).includes(f.id)).length/fs.length*100):0};
 const GR=()=>{const h=new Date().getHours();return h<12?"Good morning":h<17?"Good afternoon":"Good evening"};
 function nextEv(){const n=new Date();n.setHours(0,0,0,0);return(CT.events||[]).map(e=>({title:e.title,date:e.date,d:Math.round((new Date(e.date)-n)/864e5)})).filter(e=>e.d>=0).sort((a,b)=>a.d-b.d)}
@@ -48,11 +48,11 @@ const stat=(n,l)=>`<div><b data-n="${n}">0</b>${l}</div>`,EMPTY=(i,t,d)=>`<div c
 const HERO=(sub,st)=>`<div class="hero2"><video class="vbg" src="hero.mp4" poster="hero.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video><div class="hd"><div><div class="mu">${GR()}${sub?" · "+esc(sub):""}</div><h1>Studyroom</h1></div><div class="av" data-t="me">${esc((ME.email||"?")[0].toUpperCase())}</div></div><div class="stats">${st}</div></div>`;
 // ---- search
 function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return m[b.length]}
-function score(f,q){const n=nz(q);if(!n)return 0;const hay=f.n+" "+f.u+" "+f.t,h=nz(hay),words=hay.toLowerCase().match(/[a-z]+|\d+/g)||[];
+function score(f,q){const n=nz(q);if(!n)return 0;const hay=f.n+" "+f.u+" "+f.t+" "+(f.d||""),h=nz(hay),words=hay.toLowerCase().match(/[a-z]+|\d+/g)||[];
 if(/^\d+$/.test(n))return words.some(w=>/^\d+$/.test(w)&&w.startsWith(n))?3:0;if(h.includes(n))return 3;const t=q.toLowerCase().split(/\s+/).filter(Boolean);if(t.every(x=>h.includes(nz(x))))return 2;
 return t.every(x=>{const y=nz(x);return y.length>3&&words.some(w=>lev(w,y)<=1)})?1:0}
 function hl(s,q){try{const re=new RegExp(q.trim().split(/\s+/).filter(Boolean).map(x=>x.replace(/[^a-z0-9]/gi,"").split("").join("\\s*")).filter(Boolean).join("|"),"i");return esc(s).replace(re,m=>`<mark>${m}</mark>`)}catch(e){return esc(s)}}
-const fileRow=(f,q,d)=>`<div class="row" data-open="${f.i}" style="animation-delay:${d*40}ms;cursor:pointer"><span class="ic">${IC[f.t]||"📄"}</span><div class="t"><b>${q?hl(f.n,q):esc(f.n)}</b><span class="tag" style="--c:var(${TC[f.t]||"--pr"})">${esc(f.t)}</span><span class="mu">${esc(f.u)}${f.p?" · "+f.p+" pages":""}</span></div><button class="dl ${sv(f)?"on":""}" data-i="${f.i}">${sv(f)?"✓ Saved":"⬇ Save"}</button></div>`;
+const fileRow=(f,q,d)=>`<div class="row" data-open="${f.i}" style="animation-delay:${d*40}ms;cursor:pointer"><span class="ic">${IC[f.t]||"📄"}</span><div class="t"><b>${q?hl(f.n,q):esc(f.n)}</b><span class="tag" style="--c:var(${TC[f.t]||"--pr"})">${esc(f.t)}</span><span class="mu">${esc(f.u)}${f.p?" · "+f.p+" pages":""}</span>${f.d?`<span class="mu" style="display:block">${esc(f.d)}</span>`:""}</div><button class="dl ${sv(f)?"on":""}" data-i="${f.i}">${sv(f)?"✓ Saved":"⬇ Save"}</button></div>`;
 function res(){const q=S.q.trim(),el=$("#res");if(!el)return;if(!q){el.innerHTML=`<p class="mu">Spacing, capital letters and small typos don’t matter. Type a unit code or just its number.</p>`;return}
 const r=FL.map(f=>[score(f,q),f]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
 el.innerHTML=`<p class="mu">${r.length} result${r.length==1?"":"s"} for “${esc(q)}”</p>`+(r.map((f,i)=>fileRow(f,q,i)).join("")||EMPTY("🔎","No match","Try fewer letters or ask the study assistant."))}
